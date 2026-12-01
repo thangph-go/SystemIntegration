@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "Academic System API - TV1 (System Integration)",
+    "description": "Bộ test Postman cho thành phần Academic System (Port 5001) - Nhập môn Tích hợp hệ thống, Chủ đề 01.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET Danh sách sinh viên",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        }
+      }
+    },
+    {
+      "name": "2. GET Tìm kiếm sinh viên (?q=SV001)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students?q=SV001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"],
+          "query": [
+            {
+              "key": "q",
+              "value": "SV001"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET Chi tiết một sinh viên (SV001)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/SV001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "SV001"]
+        }
+      }
+    },
+    {
+      "name": "4. PUT Đổi email sinh viên SV001 (Tạo bất nhất dữ liệu với LMS)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"an_new@gmail.com\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students/SV001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "SV001"]
+        }
+      }
+    },
+    {
+      "name": "5. POST Thêm sinh viên mới (SV013)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": \"SV013\",\n  \"full_name\": \"Nguyen Thi Nga\",\n  \"email\": \"nga.nguyen@gmail.com\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        }
+      }
+    },
+    {
+      "name": "6. [Error 400] PUT Email không hợp lệ",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"email-khong-hop-le\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students/SV001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "SV001"]
+        }
+      }
+    },
+    {
+      "name": "7. [Error 404] GET Sinh viên không tồn tại",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/SV999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "SV999"]
+        }
+      }
+    },
+    {
+      "name": "8. DELETE Xóa sinh viên (SV013)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/SV013",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "SV013"]
+        }
+      }
+    },
+    {
+      "name": "9. [Error 404] DELETE Sinh viên không tồn tại",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/SV999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "SV999"]
+        }
+      }
+    }
+  ]
+}

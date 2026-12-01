@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic System — Quản lý sinh viên gốc</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --sky: #0284c7;
+            --sky-soft: #e0f2fe;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --success-border: #bbf7d0;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --danger-soft: #fee2e2;
+            --danger-border: #fecaca;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px 20px 48px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* Hero Header */
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 26px 28px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .hero-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hero-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .hero h1 {
+            margin: 0 0 4px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-sub {
+            margin: 0;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+        }
+
+        .status-dot.offline {
+            background: #f87171;
+            box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25);
+        }
+
+        /* KPI Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .stat-hint {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .stat-icon.emerald {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .stat-icon.indigo {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .stat-icon.amber {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* Notice Banner */
+        .notice {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .notice.show {
+            display: flex;
+        }
+
+        .notice-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notice-success {
+            background: var(--success-bg);
+            color: #14532d;
+            border: 1px solid var(--success-border);
+        }
+
+        .notice-error {
+            background: var(--danger-soft);
+            color: #7f1d1d;
+            border: 1px solid var(--danger-border);
+        }
+
+        .notice-close {
+            background: transparent;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 16px;
+            line-height: 1;
+            opacity: 0.75;
+        }
+
+        .notice-close:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        /* Main Panel */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            margin: 0 0 2px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .panel-subtitle {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            max-width: 380px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 10px 34px 10px 36px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--surface-soft);
+            transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+        }
+
+        .search-wrap input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 16px;
+            display: none;
+        }
+
+        .clear-search.visible {
+            display: inline-block;
+        }
+
+        .clear-search:hover {
+            color: var(--text);
+            background: #e2e8f0;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.08s, border-color 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger-hover);
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .btn-edit {
+            background: var(--sky-soft);
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+
+        .btn-edit:hover:not(:disabled) {
+            background: #bae6fd;
+        }
+
+        .btn-delete {
+            background: var(--danger-soft);
+            color: #b91c1c;
+            border-color: var(--danger-border);
+        }
+
+        .btn-delete:hover:not(:disabled) {
+            background: #fecaca;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-align: left;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr.highlight {
+            animation: rowFlash 2.2s ease-out;
+            background: #eff6ff;
+        }
+
+        @keyframes rowFlash {
+            0% {
+                background: #bfdbfe;
+            }
+            100% {
+                background: #eff6ff;
+            }
+        }
+
+        .code-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 7px;
+            background: #eef2ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .student-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1e40af;
+            font-weight: 700;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .email-cell {
+            color: #334155;
+            font-size: 13.5px;
+        }
+
+        .time-pill {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #475569;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 44px 16px;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--surface);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 470px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            animation: modalPop 0.16s ease-out;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .modal-close:hover {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        .field-group {
+            margin-bottom: 14px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+
+        .field-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+            color: var(--text);
+            background: #ffffff;
+        }
+
+        .field-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .field-group input[readonly] {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .callout-info {
+            background: var(--primary-soft);
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            font-size: 13px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .callout-danger {
+            background: var(--danger-soft);
+            border: 1px solid var(--danger-border);
+            color: #991b1b;
+            font-size: 13.5px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .delete-preview {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            font-size: 13.5px;
+        }
+
+        .delete-preview div {
+            margin-bottom: 4px;
+        }
+
+        .delete-preview div:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 960px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px 12px 32px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .toolbar-actions {
+                justify-content: stretch;
+            }
+            .search-wrap {
+                max-width: none;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Hero Header -->
+        <header class="hero">
+            <div class="hero-left">
+                <div class="hero-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                    </svg>
+                </div>
+                <div>
+                    <h1>Academic System</h1>
+                    <p class="hero-sub">Hệ thống quản lý thông tin sinh viên gốc (Source of Truth • TV1)</p>
+                </div>
+            </div>
+            <div class="hero-badges">
+                <span class="chip">
+                    <span id="api-status-dot" class="status-dot"></span>
+                    <span id="api-status-text">API Ready</span>
+                </span>
+                <span class="chip">Port {{ port }}</span>
+                <span class="chip">DB: {{ db_name }}</span>
+            </div>
+        </header>
+
+        <!-- Stats Summary -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Sinh viên hiển thị</div>
+                    <div class="stat-value" id="student-count">0</div>
+                    <div class="stat-hint" id="filter-hint">Toàn bộ danh sách gốc</div>
+                </div>
+                <div class="stat-icon blue" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Quyền dữ liệu</div>
+                    <div class="stat-value">Data Owner</div>
+                    <div class="stat-hint">Quản lý hồ sơ &amp; email chính thức</div>
+                </div>
+                <div class="stat-icon emerald" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Cập nhật gần nhất</div>
+                    <div class="stat-value" id="latest-student" style="font-size: 18px;">—</div>
+                    <div class="stat-hint" id="latest-time">Chưa có dữ liệu</div>
+                </div>
+                <div class="stat-icon amber" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">REST API</div>
+                    <div class="stat-value" style="font-size: 17px;">CRUD Đầy đủ</div>
+                    <div class="stat-hint">GET · POST · PUT · DELETE</div>
+                </div>
+                <div class="stat-icon indigo" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6" />
+                        <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Global Feedback Notice -->
+        <div id="global-notice" class="notice" role="alert">
+            <div class="notice-content">
+                <span id="notice-icon" aria-hidden="true"></span>
+                <span id="notice-message"></span>
+            </div>
+            <button type="button" id="notice-close-btn" class="notice-close" aria-label="Đóng thông báo">&times;</button>
+        </div>
+
+        <!-- Main Student Table Panel -->
+        <main class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Danh sách sinh viên</h2>
+                    <p class="panel-subtitle">
+                        Thay đổi email tại Academic sẽ cập nhật <code>updated_at</code> để Integration Service đồng bộ sang LMS.
+                    </p>
+                </div>
+
+                <div class="toolbar-actions">
+                    <div class="search-wrap">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Tìm mã SV, họ tên hoặc email...">
+                        <button type="button" id="clear-search-btn" class="clear-search" title="Xóa từ khóa">&times;</button>
+                    </div>
+
+                    <button type="button" id="refresh-btn" class="btn btn-outline">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10" />
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                        </svg>
+                        Tải lại
+                    </button>
+
+                    <button type="button" id="open-create-btn" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Thêm sinh viên
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">STT</th>
+                            <th style="width: 120px;">Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Email chính thức</th>
+                            <th style="width: 195px;">Cập nhật lúc</th>
+                            <th style="width: 190px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody">
+                        <tr>
+                            <td colspan="6" class="empty-state">Đang tải danh sách sinh viên...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Thêm sinh viên mới -->
+    <div id="create-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm sinh viên mới</h2>
+                <button type="button" class="modal-close" data-close="create-modal" aria-label="Đóng">&times;</button>
+            </div>
+            <form id="create-form">
+                <div class="field-group">
+                    <label for="new-student-id">Mã sinh viên</label>
+                    <input type="text" id="new-student-id" placeholder="VD: SV013" maxlength="20" required>
+                </div>
+                <div class="field-group">
+                    <label for="new-full-name">Họ và tên</label>
+                    <input type="text" id="new-full-name" placeholder="VD: Pham Thi Ngan" maxlength="100" required>
+                </div>
+                <div class="field-group">
+                    <label for="new-email">Email chính thức</label>
+                    <input type="email" id="new-email" placeholder="VD: ngan.pham@gmail.com" maxlength="100" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-close="create-modal">Hủy</button>
+                    <button type="submit" id="create-submit-btn" class="btn btn-primary">Thêm sinh viên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Sửa thông tin / Đổi email -->
+    <div id="edit-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">Cập nhật thông tin sinh viên</h2>
+                <button type="button" class="modal-close" data-close="edit-modal" aria-label="Đóng">&times;</button>
+            </div>
+            <div class="callout-info">
+                Academic giữ quyền dữ liệu gốc. Khi đổi email tại đây, <strong>updated_at</strong> sẽ cập nhật theo chuẩn ISO 8601; LMS vẫn giữ email cũ cho tới khi Integration Service đồng bộ.
+            </div>
+            <form id="edit-form">
+                <div class="field-group">
+                    <label for="edit-student-id">Mã sinh viên (Định danh không đổi)</label>
+                    <input type="text" id="edit-student-id" readonly>
+                </div>
+                <div class="field-group">
+                    <label for="edit-full-name">Họ và tên</label>
+                    <input type="text" id="edit-full-name" maxlength="100" required>
+                </div>
+                <div class="field-group">
+                    <label for="edit-email">Email mới</label>
+                    <input type="email" id="edit-email" maxlength="100" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-close="edit-modal">Hủy</button>
+                    <button type="submit" id="save-edit-btn" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Xác nhận xóa sinh viên -->
+    <div id="delete-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">Xác nhận xóa sinh viên</h2>
+                <button type="button" class="modal-close" data-close="delete-modal" aria-label="Đóng">&times;</button>
+            </div>
+            <div class="callout-danger">
+                Thao tác này sẽ xóa vĩnh viễn bản ghi sinh viên khỏi cơ sở dữ liệu <strong>{{ db_name }}</strong> và không thể hoàn tác.
+            </div>
+            <div class="delete-preview">
+                <div><strong>Mã sinh viên:</strong> <span id="delete-preview-id"></span></div>
+                <div><strong>Họ và tên:</strong> <span id="delete-preview-name"></span></div>
+                <div><strong>Email:</strong> <span id="delete-preview-email"></span></div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" data-close="delete-modal">Hủy</button>
+                <button type="button" id="confirm-delete-btn" class="btn btn-danger">Xóa sinh viên</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const noticeEl = document.getElementById("global-notice");
+        const noticeIconEl = document.getElementById("notice-icon");
+        const noticeMessageEl = document.getElementById("notice-message");
+        const noticeCloseBtn = document.getElementById("notice-close-btn");
+
+        const apiStatusDot = document.getElementById("api-status-dot");
+        const apiStatusText = document.getElementById("api-status-text");
+        const countEl = document.getElementById("student-count");
+        const filterHintEl = document.getElementById("filter-hint");
+        const latestStudentEl = document.getElementById("latest-student");
+        const latestTimeEl = document.getElementById("latest-time");
+
+        const tbodyEl = document.getElementById("students-tbody");
+        const searchInput = document.getElementById("search-input");
+        const clearSearchBtn = document.getElementById("clear-search-btn");
+        const refreshBtn = document.getElementById("refresh-btn");
+        const openCreateBtn = document.getElementById("open-create-btn");
+
+        const createModal = document.getElementById("create-modal");
+        const createForm = document.getElementById("create-form");
+        const newStudentIdInput = document.getElementById("new-student-id");
+        const newFullNameInput = document.getElementById("new-full-name");
+        const newEmailInput = document.getElementById("new-email");
+        const createSubmitBtn = document.getElementById("create-submit-btn");
+
+        const editModal = document.getElementById("edit-modal");
+        const editForm = document.getElementById("edit-form");
+        const editStudentIdInput = document.getElementById("edit-student-id");
+        const editFullNameInput = document.getElementById("edit-full-name");
+        const editEmailInput = document.getElementById("edit-email");
+        const saveEditBtn = document.getElementById("save-edit-btn");
+
+        const deleteModal = document.getElementById("delete-modal");
+        const deletePreviewId = document.getElementById("delete-preview-id");
+        const deletePreviewName = document.getElementById("delete-preview-name");
+        const deletePreviewEmail = document.getElementById("delete-preview-email");
+        const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+
+        let highlightedId = null;
+        let pendingDeleteStudent = null;
+        let searchTimer = null;
+        let noticeTimer = null;
+
+        function setApiOnline(online) {
+            apiStatusDot.className = online ? "status-dot" : "status-dot offline";
+            apiStatusText.textContent = online ? "API Online" : "API Error";
+        }
+
+        function showNotice(message, type = "success") {
+            clearTimeout(noticeTimer);
+            noticeMessageEl.textContent = message;
+            noticeIconEl.textContent = type === "error" ? "!" : "✓";
+            noticeEl.className = `notice show ${type === "error" ? "notice-error" : "notice-success"}`;
+
+            if (type === "success") {
+                noticeTimer = setTimeout(clearNotice, 5000);
+            }
+        }
+
+        function clearNotice() {
+            clearTimeout(noticeTimer);
+            noticeEl.className = "notice";
+            noticeMessageEl.textContent = "";
+        }
+
+        function getInitials(fullName) {
+            const parts = String(fullName || "").trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return "SV";
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function openModal(modalEl) {
+            modalEl.classList.add("open");
+            modalEl.setAttribute("aria-hidden", "false");
+        }
+
+        function closeModal(modalEl) {
+            modalEl.classList.remove("open");
+            modalEl.setAttribute("aria-hidden", "true");
+        }
+
+        function updateSummaryStats(students, keyword) {
+            countEl.textContent = String(students.length);
+            filterHintEl.textContent = keyword
+                ? `Kết quả lọc cho "${keyword}"`
+                : "Toàn bộ danh sách gốc";
+
+            if (!students.length) {
+                latestStudentEl.textContent = "—";
+                latestTimeEl.textContent = "Không có bản ghi";
+                return;
+            }
+
+            const latest = students.reduce((best, cur) => {
+                if (!best || (cur.updated_at || "") > (best.updated_at || "")) {
+                    return cur;
+                }
+                return best;
+            }, null);
+
+            if (latest) {
+                latestStudentEl.textContent = latest.student_id;
+                latestTimeEl.textContent = latest.updated_at || "—";
+            }
+        }
+
+        function createActionButton(label, className, svgMarkup, onClick) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `btn btn-sm ${className}`;
+            btn.innerHTML = svgMarkup;
+            const span = document.createElement("span");
+            span.textContent = label;
+            btn.appendChild(span);
+            btn.addEventListener("click", onClick);
+            return btn;
+        }
+
+        function renderStudents(students, keyword = "") {
+            tbodyEl.innerHTML = "";
+            updateSummaryStats(students, keyword);
+
+            if (!students.length) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 6;
+                td.className = "empty-state";
+                td.textContent = keyword
+                    ? `Không tìm thấy sinh viên nào khớp với "${keyword}".`
+                    : "Chưa có sinh viên nào trong academic_db.";
+                tr.appendChild(td);
+                tbodyEl.appendChild(tr);
+                return;
+            }
+
+            const editSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+            const deleteSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+            students.forEach((student, index) => {
+                const tr = document.createElement("tr");
+                if (highlightedId && student.student_id === highlightedId) {
+                    tr.className = "highlight";
+                }
+
+                const tdIndex = document.createElement("td");
+                tdIndex.textContent = String(index + 1);
+
+                const tdId = document.createElement("td");
+                const codePill = document.createElement("span");
+                codePill.className = "code-pill";
+                codePill.textContent = student.student_id;
+                tdId.appendChild(codePill);
+
+                const tdName = document.createElement("td");
+                const studentWrap = document.createElement("div");
+                studentWrap.className = "student-cell";
+                const avatar = document.createElement("span");
+                avatar.className = "avatar";
+                avatar.textContent = getInitials(student.full_name);
+                const nameText = document.createElement("span");
+                nameText.className = "student-name";
+                nameText.textContent = student.full_name;
+                studentWrap.appendChild(avatar);
+                studentWrap.appendChild(nameText);
+                tdName.appendChild(studentWrap);
+
+                const tdEmail = document.createElement("td");
+                tdEmail.className = "email-cell";
+                tdEmail.textContent = student.email;
+
+                const tdUpdated = document.createElement("td");
+                const timePill = document.createElement("span");
+                timePill.className = "time-pill";
+                timePill.textContent = student.updated_at || "—";
+                tdUpdated.appendChild(timePill);
+
+                const tdAction = document.createElement("td");
+                const actionsWrap = document.createElement("div");
+                actionsWrap.className = "row-actions";
+                actionsWrap.appendChild(
+                    createActionButton("Sửa", "btn-edit", editSvg, () => openEditModal(student))
+                );
+                actionsWrap.appendChild(
+                    createActionButton("Xóa", "btn-delete", deleteSvg, () => openDeleteModal(student))
+                );
+                tdAction.appendChild(actionsWrap);
+
+                tr.appendChild(tdIndex);
+                tr.appendChild(tdId);
+                tr.appendChild(tdName);
+                tr.appendChild(tdEmail);
+                tr.appendChild(tdUpdated);
+                tr.appendChild(tdAction);
+                tbodyEl.appendChild(tr);
+            });
+        }
+
+        async function loadStudents(keyword = searchInput.value) {
+            const query = keyword.trim();
+            clearSearchBtn.classList.toggle("visible", query.length > 0);
+            const url = query
+                ? `/api/students?q=${encodeURIComponent(query)}`
+                : "/api/students";
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    setApiOnline(false);
+                    showNotice(data.message || "Không thể tải danh sách sinh viên.", "error");
+                    renderStudents([], query);
+                    return;
+                }
+
+                setApiOnline(true);
+                renderStudents(data.data || [], query);
+            } catch (error) {
+                setApiOnline(false);
+                showNotice("Lỗi kết nối tới Academic API hoặc cơ sở dữ liệu MySQL.", "error");
+                renderStudents([], query);
+            }
+        }
+
+        function openCreateModal() {
+            createForm.reset();
+            openModal(createModal);
+            newStudentIdInput.focus();
+        }
+
+        function openEditModal(student) {
+            editStudentIdInput.value = student.student_id;
+            editFullNameInput.value = student.full_name;
+            editEmailInput.value = student.email;
+            openModal(editModal);
+            editEmailInput.focus();
+        }
+
+        function openDeleteModal(student) {
+            pendingDeleteStudent = student;
+            deletePreviewId.textContent = student.student_id;
+            deletePreviewName.textContent = student.full_name;
+            deletePreviewEmail.textContent = student.email;
+            openModal(deleteModal);
+        }
+
+        createForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            clearNotice();
+            createSubmitBtn.disabled = true;
+
+            const payload = {
+                student_id: newStudentIdInput.value.trim(),
+                full_name: newFullNameInput.value.trim(),
+                email: newEmailInput.value.trim()
+            };
+
+            try {
+                const response = await fetch("/api/students", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    showNotice(result.message || "Không thể thêm sinh viên.", "error");
+                    return;
+                }
+
+                highlightedId = result.data.student_id;
+                closeModal(createModal);
+                showNotice(`Đã thêm sinh viên ${result.data.student_id} (${result.data.email}).`, "success");
+                await loadStudents();
+            } catch (error) {
+                showNotice("Không thể gửi yêu cầu thêm sinh viên.", "error");
+            } finally {
+                createSubmitBtn.disabled = false;
+            }
+        });
+
+        editForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            clearNotice();
+            saveEditBtn.disabled = true;
+
+            const studentId = editStudentIdInput.value.trim();
+            const payload = {
+                full_name: editFullNameInput.value.trim(),
+                email: editEmailInput.value.trim()
+            };
+
+            try {
+                const response = await fetch(`/api/students/${encodeURIComponent(studentId)}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    showNotice(result.message || "Không thể cập nhật sinh viên.", "error");
+                    return;
+                }
+
+                highlightedId = studentId;
+                closeModal(editModal);
+                const statusText = result.updated
+                    ? `Đã cập nhật ${studentId} (email: ${result.data.email}, updated_at: ${result.data.updated_at}).`
+                    : `Không có thay đổi nào cho sinh viên ${studentId}.`;
+                showNotice(statusText, "success");
+                await loadStudents();
+            } catch (error) {
+                showNotice("Không thể gửi yêu cầu cập nhật sinh viên.", "error");
+            } finally {
+                saveEditBtn.disabled = false;
+            }
+        });
+
+        confirmDeleteBtn.addEventListener("click", async () => {
+            if (!pendingDeleteStudent) return;
+            clearNotice();
+            confirmDeleteBtn.disabled = true;
+
+            const targetId = pendingDeleteStudent.student_id;
+            try {
+                const response = await fetch(`/api/students/${encodeURIComponent(targetId)}`, {
+                    method: "DELETE"
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    showNotice(result.message || "Không thể xóa sinh viên.", "error");
+                    return;
+                }
+
+                if (highlightedId === targetId) {
+                    highlightedId = null;
+                }
+                pendingDeleteStudent = null;
+                closeModal(deleteModal);
+                showNotice(`Đã xóa sinh viên ${targetId} khỏi Academic System.`, "success");
+                await loadStudents();
+            } catch (error) {
+                showNotice("Không thể gửi yêu cầu xóa sinh viên.", "error");
+            } finally {
+                confirmDeleteBtn.disabled = false;
+            }
+        });
+
+        searchInput.addEventListener("input", () => {
+            clearTimeout(searchTimer);
+            clearSearchBtn.classList.toggle("visible", searchInput.value.trim().length > 0);
+            searchTimer = setTimeout(() => {
+                loadStudents(searchInput.value);
+            }, 220);
+        });
+
+        clearSearchBtn.addEventListener("click", () => {
+            searchInput.value = "";
+            highlightedId = null;
+            clearNotice();
+            loadStudents("");
+        });
+
+        refreshBtn.addEventListener("click", () => {
+            highlightedId = null;
+            clearNotice();
+            loadStudents();
+        });
+
+        openCreateBtn.addEventListener("click", openCreateModal);
+        noticeCloseBtn.addEventListener("click", clearNotice);
+
+        document.querySelectorAll("[data-close]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const targetModal = document.getElementById(btn.getAttribute("data-close"));
+                if (targetModal) closeModal(targetModal);
+            });
+        });
+
+        [createModal, editModal, deleteModal].forEach((modalEl) => {
+            modalEl.addEventListener("click", (event) => {
+                if (event.target === modalEl) {
+                    closeModal(modalEl);
+                }
+            });
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                [createModal, editModal, deleteModal].forEach(closeModal);
+            }
+        });
+
+        loadStudents();
+    </script>
+</body>
+
+</html>
