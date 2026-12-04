@@ -344,8 +344,8 @@ def send_students_to_lms(sync_id, students):
 
         raise RuntimeError("LMS_INVALID_RESPONSE")
 
-    # Kiểm tra response
-    if not isinstance(data, dict) or data.get("success") is not True:
+    # Kiểm tra response (success=False vẫn hợp lệ khi có bản ghi lỗi riêng lẻ)
+    if not isinstance(data, dict) or not isinstance(data.get("success"), bool):
         write_log(
             sync_id,
             "ERROR",
@@ -397,6 +397,20 @@ def send_students_to_lms(sync_id, students):
         )
 
         raise RuntimeError("LMS_INCONSISTENT_COUNTS")
+
+    # Kiểm tra tính nhất quán giữa success và failed
+    expected_success = data["failed"] == 0
+
+    if data["success"] != expected_success:
+        write_log(
+            sync_id,
+            "ERROR",
+            "INTEGRATION",
+            "LMS_SEND_FAILED",
+            "LMS success field does not match failed count"
+        )
+
+        raise RuntimeError("LMS_INCONSISTENT_SUCCESS_STATUS")
 
     if data["total"] != len(students):
         write_log(
