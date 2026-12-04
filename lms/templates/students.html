@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý sinh viên LMS</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #234a85;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 14px;
+            text-align: left;
+        }
+
+        th {
+            background: #234a85;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f5fa;
+        }
+         
+        .search-form {
+    text-align: center;
+    margin: 25px auto;
+}
+
+        .search-form input {
+    padding: 12px;
+    width: 300px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+        .search-form button {
+    padding: 12px 20px;
+    background: #234a85;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+        .search-form a {
+    margin-left: 10px;
+    color: #234a85;
+}
+
+
+
+    </style>
+</head>
+<body>
+
+    <h1>HỆ THỐNG QUẢN LÝ SINH VIÊN LMS</h1>
+
+<form method="GET" action="/" class="search-form">
+    <input
+        type="text"
+        name="q"
+        placeholder="Nhập mã SV, họ tên hoặc email..."
+        value="{{ keyword }}"
+    >
+
+    <button type="submit">Tìm kiếm</button>
+    <a href="/">Hiển thị tất cả</a>
+</form>
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>Mã sinh viên</th>
+                <th>Họ và tên</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.student_id }}</td>
+                <td>{{ student.full_name }}</td>
+                <td>{{ student.email }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
